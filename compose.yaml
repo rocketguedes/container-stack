@@ -1,0 +1,7 @@
+name: gnl
+
+include:
+  - traefik/compose.yaml
+  - picoshare/compose.yaml
+  - fluxer/compose.yaml
+  - hytale/compose.yaml
