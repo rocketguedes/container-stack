@@ -1,0 +1,36 @@
+services:
+  fluxer:
+    image: ghcr.io/fluxerapp/fluxer:2026.1229.162338@sha256:78eb87fbfc9fdbf61e8054ea038c64f6b764ca24d5c09acef7c9214fd6feb648
+    container_name: fluxer
+    restart: unless-stopped
+    stop_grace_period: 130s
+    user: "65532:65532"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - .env
+    environment:
+      FLUXER_INSTALL_METHOD: compose
+    ports:
+      - "7881:7881"
+      - "7882:7882/udp"
+    volumes:
+      - fluxer-data:/var/lib/fluxer
+    networks:
+      - proxy
+    labels:
+      traefik.docker.network: proxy
+      traefik.enable: "true"
+      traefik.http.routers.fluxer.entrypoints: websecure
+      traefik.http.routers.fluxer.rule: Host(`chat.gamesnolinux.com.br`)
+      traefik.http.services.fluxer.loadbalancer.server.port: "8080"
+
+volumes:
+  fluxer-data:
+    name: fluxer-data
+
+networks:
+  proxy:
+    name: proxy
