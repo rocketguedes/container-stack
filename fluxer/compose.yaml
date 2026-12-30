@@ -17,7 +17,7 @@ services:
       - "7881:7881"
       - "7882:7882/udp"
     volumes:
-      - fluxer-data:/var/lib/fluxer
+      - /srv/fluxer-data:/var/lib/fluxer:Z
     networks:
       - proxy
     labels:
@@ -26,10 +26,6 @@ services:
       traefik.http.routers.fluxer.entrypoints: websecure
       traefik.http.routers.fluxer.rule: Host(`chat.gamesnolinux.com.br`)
       traefik.http.services.fluxer.loadbalancer.server.port: "8080"
-
-volumes:
-  fluxer-data:
-    name: fluxer-data
 
 networks:
   proxy:
