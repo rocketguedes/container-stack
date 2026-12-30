@@ -12,9 +12,12 @@ services:
     read_only: true
     tmpfs:
       - /tmp:rw,nosuid,nodev
-    command:
+    entrypoint:
       - /bin/bash
-      - /app/start.sh
+      - -c
+      - 'exec 3<&0; trap "pkill -TERM -x java || true" TERM INT; /bin/bash /app/start.sh "$@" <&3 & wait $!'
+      - --
+    command:
       - --disable-sentry
     env_file:
       - .env
