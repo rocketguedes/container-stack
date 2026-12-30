@@ -1,0 +1,45 @@
+secrets:
+  ps_shared_secret:
+    file: ./secrets/ps_shared_secret
+
+services:
+  picoshare:
+    image: docker.io/mtlynch/picoshare:v1.5.5@sha256:4f4bd8e09aaa4649ec7904e12a395ae437e4aad3b20fba9c53be387d34cd779f
+    container_name: picoshare
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+    command:
+      - -db
+      - /data/store.db
+    secrets:
+      - ps_shared_secret
+    environment:
+      PORT: "4001"
+      PS_BEHIND_PROXY: "true"
+      PS_SHARED_SECRET_FILE: /run/secrets/ps_shared_secret
+    volumes:
+      - ./data:/data:Z
+    networks:
+      - proxy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4001/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    labels:
+      traefik.docker.network: proxy
+      traefik.enable: "true"
+      traefik.http.routers.picoshare.entrypoints: websecure
+      traefik.http.routers.picoshare.rule: Host(`midia.gamesnolinux.com.br`)
+      traefik.http.services.picoshare.loadbalancer.server.port: "4001"
+
+networks:
+  proxy:
+    name: proxy
