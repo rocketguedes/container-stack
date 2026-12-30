@@ -11,7 +11,7 @@ services:
       - no-new-privileges:true
     read_only: true
     tmpfs:
-      - /tmp:rw,noexec,nosuid,nodev
+      - /tmp:rw,nosuid,nodev
     command:
       - /bin/bash
       - /app/start.sh
