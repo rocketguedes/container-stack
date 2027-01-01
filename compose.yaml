@@ -5,3 +5,4 @@ include:
   - picoshare/compose.yaml
   - fluxer/compose.yaml
   - hytale/compose.yaml
+  - hytale-private/compose.yaml

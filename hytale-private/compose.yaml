@@ -1,0 +1,41 @@
+services:
+  hytale-private:
+    image: docker.io/library/eclipse-temurin:25.0.5_8-jre-noble@sha256:23481dc33a759b79d62814ceb1ec27a0d1a84da9d7aab0609577427176fbb1b7
+    container_name: hytale-private
+    restart: unless-stopped
+    stdin_open: true
+    stop_grace_period: 60s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev
+    command:
+      - /bin/bash
+      - /app/start.sh
+      - --disable-sentry
+    pre_stop:
+      - command:
+          - /bin/bash
+          - -c
+          - pkill -TERM -x java || true
+    env_file:
+      - .env
+    ports:
+      - "5521:5520/udp"
+    volumes:
+      - /srv/hytale-private:/app:Z
+    networks:
+      - hytale-private
+    healthcheck:
+      test: ["CMD-SHELL", "grep -qiE '^ *[0-9]+: [0-9a-f]+:1590 0+:0000 07 ' /proc/net/udp /proc/net/udp6"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+
+networks:
+  hytale-private:
+    name: hytale-private
